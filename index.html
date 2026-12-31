@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Photo converter</title>
-<meta name="claude:search" content="A drag and drop image converter with no daily limit. Drop in JPG, PNG or WebP photos, pick a format, size and quality, rename them in bulk, then save one by one or all together as a zip. Everything runs in the browser, so photos are not uploaded. Similar to a bulk JPG to WebP converter or Squoosh. Burgundy, beige, antique gold and charcoal, with a deck of photo cards that can be flicked through.">
+<meta name="claude:search" content="A drag and drop image converter with no daily limit. Drop in JPG, PNG or WebP photos, pick a format, size and quality, rename them in bulk, then save one by one or all together as a zip. Everything runs in the browser, so photos are not uploaded. Similar to a bulk JPG to WebP converter or Squoosh. Burgundy, beige, antique gold and charcoal, with three cards, one per format, that can be swiped to choose WebP, JPG or PNG.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap">
 <style>
 :root{--wine:#651f1d;--beige:#e3d5bc;--gold:#c7922c;--coal:#2c2c2a}
@@ -30,8 +30,8 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .card{position:absolute;left:50%;top:50%;border-radius:16px;overflow:hidden;background:var(--fill,#e3d5bc);box-shadow:0 1px 0 rgb(255 255 255/.25) inset,0 18px 40px rgb(20 4 3/.45);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;will-change:transform}
 .card:active{cursor:grabbing}
 .card svg,.card img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.card em{position:absolute;right:10px;bottom:10px;font:600 14px/1 "Red Hat Text",sans-serif;background:var(--gold);color:#1d1c1a;border-radius:99px;padding:7px 11px;transform:scale(0);transition:transform .45s cubic-bezier(.2,.9,.3,1.4)}
-.card.ok em{transform:none}
+.card em{position:absolute;right:10px;bottom:10px;font:600 14px/1 "Red Hat Text",sans-serif;background:var(--gold);color:#1d1c1a;border-radius:99px;padding:7px 11px;white-space:nowrap}
+.card.l em{right:auto;left:10px}
 .hero h1{font-size:clamp(2.25rem,6vw,3.75rem)}
 .hero p{margin:0;text-wrap:balance;max-width:46ch;color:#eadfcb}
 .hero .go{padding:13px 28px;font-size:1.0625rem}
@@ -44,7 +44,7 @@ button:disabled{opacity:.45;cursor:default;transform:none}
   <div class="stage" aria-hidden="true"><div id="deck"></div></div>
   <h1>Drop your photos here</h1>
   <button class="go" id="pick">Choose photos</button>
-  <p>No daily limit. Photos stay on this device and are never uploaded.</p>
+  <p>Swipe or tap a card to choose the format. No daily limit, and your photos never leave this device.</p>
   <input type="file" id="file" accept="image/*" multiple hidden>
   <div class="seam" aria-hidden="true"><i id="seam"></i></div>
 </section>
@@ -52,9 +52,9 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 <style>
 .set{background:var(--beige);color:var(--coal);color-scheme:light;padding:clamp(36px,6vw,64px) clamp(16px,4vw,48px)}
 .in{max-width:1080px;margin:auto}
-.set .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(20px,4vw,48px);align-items:start}
+.set .in{display:grid;grid-template-columns:minmax(0,1fr) 196px;gap:28px clamp(20px,4vw,48px);align-items:start}
 .set h2{font-size:clamp(2rem,4.4vw,2.75rem)}
-.wide{grid-column:1/-1}
+.set h2{grid-column:1/-1}
 fieldset{border:0;margin:0;padding:0}
 legend,.lab{display:block;font-weight:600;font-size:.9375rem;padding:0;margin-bottom:8px}
 .seg{position:relative;display:flex;flex-wrap:wrap;background:rgb(44 44 42/.1);border-radius:24px;padding:4px}
@@ -65,28 +65,30 @@ legend,.lab{display:block;font-weight:600;font-size:.9375rem;padding:0;margin-bo
 .seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 .seg label:has(:checked){color:#f6ecda}
 .seg label:has(:focus-visible){outline:3px solid var(--wine);outline-offset:3px}
-.qh{display:flex;justify-content:space-between;align-items:baseline}
-.qh output{font:700 1.75rem/1 "Red Hat Display",sans-serif;letter-spacing:-.03em;color:var(--wine);font-variant-numeric:tabular-nums}
-input[type=range]{--p:50%;appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:9px;background:linear-gradient(90deg,var(--gold) var(--p),rgb(44 44 42/.14) var(--p))}
-input[type=range]::-moz-range-track{height:12px;border-radius:9px;background:linear-gradient(90deg,var(--gold) var(--p),rgb(44 44 42/.14) var(--p))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-10px;border-radius:50%;background:var(--wine);border:3px solid #f6ecda;box-shadow:0 3px 10px rgb(44 20 18/.4);transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
-input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--wine);border:3px solid #f6ecda;box-shadow:0 3px 10px rgb(44 20 18/.4)}
-input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
+#qBox{grid-column:2;grid-row:2/span 4;align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;background:#f6eedf;border-radius:24px;padding:20px 14px}
+#qBox .lab{margin:0}
+#qv{font:700 2.25rem/1 "Red Hat Display",sans-serif;letter-spacing:-.03em;color:var(--wine);font-variant-numeric:tabular-nums}
+#q{--p:50%;--a:0deg;appearance:none;-webkit-appearance:none;writing-mode:vertical-lr;direction:rtl;flex:1;min-height:190px;width:44px;margin:0;background:none;cursor:pointer;touch-action:none}
+#q::-webkit-slider-runnable-track{block-size:14px;border-radius:9px;background:linear-gradient(var(--a),var(--gold) var(--p),rgb(44 44 42/.14) var(--p))}
+#q::-moz-range-track{block-size:14px;border-radius:9px;background:linear-gradient(var(--a),var(--gold) var(--p),rgb(44 44 42/.14) var(--p))}
+#q::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-block-start:-10px;border-radius:50%;background:var(--wine);border:3px solid #f6ecda;box-shadow:0 3px 10px rgb(44 20 18/.4);transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
+#q::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--wine);border:3px solid #f6ecda;box-shadow:0 3px 10px rgb(44 20 18/.4)}
+#q:active::-webkit-slider-thumb{transform:scale(1.18)}
+#q:disabled{opacity:.35;cursor:default}
+#qs{font:700 1.5rem/1.1 "Red Hat Display",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.qn{margin:0;font-size:.875rem;line-height:1.35;color:#575146;font-variant-numeric:tabular-nums}
 .set :focus-visible{outline-color:var(--wine)}
 .txt{width:100%;min-height:48px;border:0;border-radius:16px;background:#f6eedf;padding:10px 16px;font-size:1rem}
 .txt::placeholder{color:#6d665a}
 .hint{margin:8px 0 0;font-size:.9375rem;color:#575146;overflow-wrap:anywhere}
-.dim{opacity:.4}
-#qBox{transition:opacity .25s}
-@media(max-width:640px){.set .in{grid-template-columns:minmax(0,1fr)}.seg label{padding:0 11px}}
+@media(max-width:640px){.set .in{grid-template-columns:minmax(0,1fr)}.seg label{padding:0 11px}#qBox{grid-column:1;grid-row:auto}#q{--a:90deg;writing-mode:horizontal-tb;direction:ltr;flex:none;width:100%;min-height:0;height:44px;touch-action:pan-y}}
 </style>
 <section class="set" aria-labelledby="sh"><div class="in">
   <h2 class="wide" id="sh">Convert them your way</h2>
   <fieldset class="wide"><legend>Quick presets</legend><div class="seg" data-k="pre"></div></fieldset>
   <fieldset class="wide"><legend>Convert to</legend><div class="seg" data-k="fmt"></div></fieldset>
   <fieldset class="wide"><legend>Longest side, in pixels</legend><div class="seg" data-k="size"></div></fieldset>
-  <div id="qBox"><div class="qh"><label class="lab" for="q">Quality</label><output id="qv" for="q"></output></div><input type="range" id="q" min="40" max="100"></div>
+  <div id="qBox"><label class="lab" for="q">Quality</label><output id="qv" for="q"></output><input type="range" id="q" min="40" max="100"><p class="qn" id="ql"></p><div id="qs"></div><p class="qn" id="qf"></p></div>
   <div><label class="lab" for="name">Rename all to (optional)</label><input class="txt" type="text" id="name" placeholder="product name"><p class="hint" id="eg"></p></div>
 </div></section>
 <style>
@@ -166,16 +168,20 @@ const ART=[
 ];
 const tx=new Spring(0,tilt,.5,1,.02), ty=new Spring(0,tilt,.5,1,.02);
 function tilt(){deckEl.style.transform=`rotateX(${ty.x}deg) rotateY(${tx.x}deg)`}
-function card(html,item){
+function card(html,fmt){
   const el=document.createElement('div'); el.className='card';
-  if(item){const im=new Image(); im.src=item.url; im.alt=''; im.draggable=false; el.append(im,document.createElement('em'));
-    im.onload=()=>{c.ar=im.naturalHeight/im.naturalWidth||.75;layout()};im.onerror=()=>{item.dead=true;deal()}}
-  else el.innerHTML='<svg viewBox="0 0 240 180">'+html+'</svg><em></em>';
-  const c={el,item,ar:.75};
+  el.innerHTML='<svg viewBox="0 0 240 180">'+html+'</svg><em></em>';
+  const c={el,fmt,ar:.75,item:null};
+  /* Shows a photo of the person's on the card, or the drawing when there is none */
+  c.photo=item=>{
+    if(c.item===item)return; c.item=item; el.querySelector('img')?.remove(); el.firstChild.style.display=item?'none':''; c.ar=.75;
+    if(item){const im=new Image(); im.alt=''; im.draggable=false; im.src=item.url;
+      im.onload=()=>{if(c.item===item){c.ar=im.naturalHeight/im.naturalWidth||.75;layout()}}; im.onerror=()=>{item.dead=true;deal()}; el.lastChild.before(im)}
+  };
   const paint=()=>{
     const W=deckEl.offsetWidth;
     el.style.cssText+=`;width:${W*c.w.x}px;height:${W*c.h.x}px;opacity:${Math.min(1,Math.max(0,c.o.x))};transform:translate(-50%,-50%) translate3d(${c.x.x}px,${c.y.x}px,0) rotate(${c.r.x}deg) scale(${c.s.x})`;
-    if(c.out&&Math.hypot(c.x.x,c.y.x)>W*.8){c.out=false;deck.push(deck.splice(deck.indexOf(c),1)[0]);layout()}
+    if(c.out&&Math.hypot(c.x.x,c.y.x)>W*.8){c.out=false;deck.push(deck.splice(deck.indexOf(c),1)[0]);if(deck[0].fmt!==S.fmt)set({fmt:deck[0].fmt});else layout()}
   };
   Object.assign(c,{x:new Spring(0,paint,.45,.82),y:new Spring(0,paint,.45,.82),r:new Spring(0,paint,.45,.8,.02),s:new Spring(.6,paint,.4,.85,.001),o:new Spring(0,paint,.3,1,.005),w:new Spring(1,paint,.4,1,.001),h:new Spring(.75,paint,.4,1,.001)});
   grab(c); deckEl.append(el); return c;
@@ -188,7 +194,7 @@ function layout(){
     if(c.held||c.out)return;
     c.el.style.zIndex=20-i;
     const lean=over?.14-.02*a:.02*(4-a)/2;
-    c.x.to(k*W*(over?.56:.3)+mx*lean); c.y.to(a*(over?16:9)-(over?10:0)+my*lean);
+    c.x.to(k*W*(over?.58:.46)+mx*lean); c.y.to(a*(over?16:9)-(over?10:0)+my*lean);
     c.r.to(k*(over?12:7)); c.s.to((over?1.05:1)-.07*a); c.o.to(1);
   });
   badges();
@@ -208,7 +214,7 @@ function grab(c){
   });
   const end=e=>{
     if(!c.held)return; c.held=false;
-    if(!moved){layout();if(e.type==='pointerup')$('file').click();return}
+    if(!moved){layout();if(e.type==='pointerup'){if(c===deck[0])$('file').click();else set({fmt:c.fmt})}return}
     const a=h[0],b=h[h.length-1],dt=Math.max(16,b[0]-a[0])/1000,still=e.timeStamp-b[0]>80;
     const vx=still?0:(b[1]-a[1])/dt,vy=still?0:(b[2]-a[2])/dt;
     /* Aim for where the throw is heading, not where it was let go */
@@ -218,18 +224,17 @@ function grab(c){
   };
   c.el.addEventListener('pointerup',end); c.el.addEventListener('pointercancel',end);
 }
-function leave(c){c.out=false;c.el.style.pointerEvents='none';c.s.to(.6);c.o.to(0);setTimeout(()=>c.el.remove(),500)}
+function front(){const i=deck.findIndex(c=>c.fmt===S.fmt);if(i>0)deck.unshift(deck.splice(i,1)[0])}
 function deal(from){
-  const want=items.filter(i=>!i.dead).slice(-5).reverse(), keep=deck.filter(c=>want.length?want.includes(c.item):!c.item);
-  deck.filter(c=>!keep.includes(c)).forEach(leave);
-  const fresh=want.length?want.filter(i=>!keep.some(c=>c.item===i)).map(i=>card('',i)):keep.length?[]:ART.map(a=>card(a));
-  fresh.forEach((c,i)=>{c.x.jump(from?.[0]||0);c.y.jump(from?.[1]??140);c.r.jump((i-1)*18);c.s.jump(.35);c.o.jump(0)});
-  deck=[...fresh,...keep]; layout(); badges();
+  if(!deck.length){deck=ART.map((a,i)=>card(a,['webp','jpeg','png'][i]));deck.forEach((c,i)=>{c.y.jump(140);c.r.jump((i-1)*18);c.s.jump(.35)})}
+  const want=items.filter(i=>!i.dead).slice(-3).reverse();
+  front(); deck.forEach((c,i)=>{c.photo(want.length?want[i%want.length]:null);if(from){c.x.jump(from[0]);c.y.jump(from[1]);c.s.jump(.35)}});
+  layout();
 }
 function badges(){deck.forEach((c,n)=>{
-  const i=c.item,done=i&&i.gen===gen,p=done?Math.round((1-i.blob.size/i.file.size)*100):0;
-  c.el.classList.toggle('ok',!n&&(!i||done));
-  c.el.lastChild.textContent=!i?'Saves as '+{webp:'WebP',jpeg:'JPG',png:'PNG'}[S.fmt]:p>0?p+'% smaller':'Ready';
+  const i=c.item,f={webp:'WebP',jpeg:'JPG',png:'PNG'}[c.fmt],p=!n&&i&&i.gen===gen?Math.round((1-i.blob.size/i.file.size)*100):0;
+  c.el.classList.toggle('l',n%2===1);
+  c.el.lastChild.textContent=n?f:p>0?f+', '+p+'% smaller':'Convert to '+f;
 })}
 const centre=()=>{const r=hero.querySelector('.stage').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 function lean(x,y){const[a,b]=centre();mx=x-a;my=y-b;tx.to(Math.max(-9,Math.min(9,mx*.018)));ty.to(Math.max(-9,Math.min(9,-my*.018)));layout()}
@@ -248,7 +253,7 @@ for(const el of document.querySelectorAll('.seg')){
   const p=()=>{pill.style.cssText=`transform:translate(${x.x}px,${y.x}px);width:${w.x}px;height:${h.x}px;opacity:${o.x}`};
   const x=new Spring(0,p,.32,.86),y=new Spring(0,p,.32),w=new Spring(0,p,.32),h=new Spring(44,p,.32),o=new Spring(0,p,.25,1,.005);
   const place=now=>{
-    const c=el.querySelector(':checked')?.parentNode; if(!c){o.to(0);return}
+    const c=el.querySelector(':checked')?.parentNode; if(!c){o.to(0);if(now){x.jump(0);w.jump(0)}return}
     const f=now||o.x<.05?'jump':'to'; x[f](c.offsetLeft);y[f](c.offsetTop);w[f](c.offsetWidth);h[f](c.offsetHeight);o.to(1);
   };
   segs[k]={el,place}; const ro=new ResizeObserver(()=>place(true)); ro.observe(el);
@@ -286,12 +291,33 @@ async function convert(it){
   if(blob.type!=='image/'+S.fmt)throw Error('This browser cannot make WebP files. Open this page in Chrome or Edge.');
   return {blob,w:c.width,h:c.height};
 }
+/* While the slider moves: encode one photo (a full size crop if it is large) at each quality and scale every photo's last real size by the change.
+   The real conversion replaces these estimates as soon as the slider rests. */
+let pr=null,probing=false;
+async function probe(){
+  const key=S.fmt+S.size,it=items.find(i=>i.base?.key===key); if(probing||!it||S.fmt==='png')return; probing=true;
+  try{
+    if(pr?.it!==it||pr.key!==key){
+      const m=await createImageBitmap(it.file),r=it.w/m.width,k=Math.min(1,Math.sqrt(3e6/(it.w*it.h))),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(it.w*k));c.height=Math.max(1,Math.round(it.h*k));
+      const x=c.getContext('2d'),W=c.width/r,H=c.height/r;x.imageSmoothingQuality='high';x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,(m.width-W)/2,(m.height-H)/2,W,H,0,0,c.width,c.height);m.close();pr={it,key,fmt:S.fmt,c,z:{}};
+    }
+    const at=async q=>pr.z[q]??=(await new Promise(f=>pr.c.toBlob(f,'image/'+pr.fmt,q/100))).size;
+    let q; do{
+      q=S.q; const now=await at(q);
+      for(const i of items)if(i.base?.key===key&&i.gen!==gen)i.est=Math.round(i.base.size*now/await at(i.base.q));
+      if(S.fmt+S.size!==key){items.forEach(i=>i.est=0);break}
+      draw();
+    }while(q!==S.q);
+  }catch{}
+  probing=false;
+}
 async function run(){
   if(busy)return; busy=true;
   for(;;){
     const it=items.find(i=>i.gen!==gen&&i.bad!==gen); if(!it)break;
     const g=gen;
-    try{const r=await convert(it); if(g===gen)Object.assign(it,r,{gen:g,err:''})}
+    try{const r=await convert(it); if(g===gen)Object.assign(it,r,{gen:g,err:'',est:0,base:{size:r.blob.size,q:S.q,key:S.fmt+S.size}})}
     catch(e){if(g===gen){it.err=e.message;it.bad=g;it.blob=null}}
     draw();
   }
@@ -316,15 +342,19 @@ function draw(){
   names();
   const done=items.filter(i=>i.gen===gen),bad=items.filter(i=>i.bad===gen),left=items.length-done.length-bad.length;
   $('out').hidden=!items.length;
+  const size=i=>i.gen===gen?i.blob.size:i.est||0, got=items.filter(size), sum=f=>got.reduce((s,i)=>s+f(i),0);
   for(const it of items){
-    const u=it.ui,ok=it.gen===gen,no=it.bad===gen;
+    const u=it.ui,ok=it.gen===gen,no=it.bad===gen,z=size(it);
     u.n.textContent=it.out;u.p.className=no?'bad':'';u.tr.hidden=no;
-    const p=ok?Math.round((1-it.blob.size/it.file.size)*100):0;
-    u.p.textContent=no?it.err:ok?`${it.w} x ${it.h} px, ${kb(it.file.size)} to ${kb(it.blob.size)}`+(p>0?`, ${p}% smaller`:p<0?`, ${-p}% larger`:''):'Waiting';
-    if(ok)u.s.to(Math.min(1,it.blob.size/it.file.size));
+    const p=z?Math.round((1-z/it.file.size)*100):0;
+    u.p.textContent=no?it.err:z?`${it.w} x ${it.h} px, ${kb(it.file.size)} to ${ok?'':'about '}${kb(z)}`+(p>0?`, ${p}% smaller`:p<0?`, ${-p}% larger`:''):'Waiting';
+    if(z)u.s.to(Math.min(1,z/it.file.size));
     u.sv.disabled=!ok||!saver;u.sv.ariaLabel='Save '+it.out;u.rm.ariaLabel='Remove '+it.out;
   }
-  A.to(done.reduce((s,i)=>s+i.file.size,0));B.to(done.reduce((s,i)=>s+i.blob.size,0));
+  const a=sum(i=>i.file.size),b=sum(size),about=got.some(i=>i.gen!==gen);
+  A.to(a);B.to(b);
+  $('ql').textContent=about?'Output size, about':'Output size';$('qs').textContent=got.length?kb(b):items.length?'Working':'No photos';
+  $('qf').textContent=got.length?(got.length>1?got.length+' photos, was ':'was ')+kb(a):items.length?'':'Add one to see its size';
   seam.to(items.length?1-left/items.length:0);
   const show=!!items.length||!!gone||noSave; barY.to(show?0:160);$('bar').inert=!show;
   $('tot').hidden=$('see').hidden=$('all').hidden=!items.length;
@@ -359,14 +389,14 @@ function show(){
   if(+$('q').value!==+S.q)$('q').value=S.q; $('q').style.setProperty('--p',(S.q-40)/.6+'%');
   if($('name').value!==S.name)$('name').value=S.name;
   const png=S.fmt==='png';
-  $('qv').textContent=png?'Lossless':S.q;$('q').disabled=png;$('qBox').classList.toggle('dim',png);
+  $('qv').textContent=png?'Lossless':S.q;$('q').disabled=png;
 }
 let timer;
 function set(p){
   const again=Object.keys(p).some(k=>k!=='name'&&String(p[k])!==String(S[k]));
-  Object.assign(S,p);show();
+  Object.assign(S,p);front();show();
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
-  if(again){gen++;clearTimeout(timer);timer=setTimeout(run,250)}
+  if(again){gen++;if('fmt'in p||'size'in p)items.forEach(i=>i.est=0);else{items.forEach(i=>{if(i.base?.key===S.fmt+S.size)i.est||=i.base.size});probe()}clearTimeout(timer);timer=setTimeout(run,250)}
   draw();layout();
 }
 $('q').oninput=e=>set({q:+e.target.value});
