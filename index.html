@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Photo converter</title>
-<meta name="claude:search" content="A drag and drop image converter with no daily limit. Drop in JPG, PNG or WebP photos, pick a format, size and quality, optionally pad to a square, rename them in bulk, then save one by one or all together as a zip. Everything runs in the browser, so photos are not uploaded. Similar to a bulk JPG to WebP converter or Squoosh. Burgundy, beige, antique gold and charcoal, with a deck of photo cards that can be flicked through.">
+<meta name="claude:search" content="A drag and drop image converter with no daily limit. Drop in JPG, PNG or WebP photos, pick a format, size and quality, rename them in bulk, then save one by one or all together as a zip. Everything runs in the browser, so photos are not uploaded. Similar to a bulk JPG to WebP converter or Squoosh. Burgundy, beige, antique gold and charcoal, with a deck of photo cards that can be flicked through.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap">
 <style>
 :root{--wine:#651f1d;--beige:#e3d5bc;--gold:#c7922c;--coal:#2c2c2a}
@@ -76,12 +76,6 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
 .set :focus-visible{outline-color:var(--wine)}
 .txt{width:100%;min-height:48px;border:0;border-radius:16px;background:#f6eedf;padding:10px 16px;font-size:1rem}
 .txt::placeholder{color:#6d665a}
-.fold{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s cubic-bezier(.2,.9,.3,1),opacity .25s}
-.fold.on{grid-template-rows:1fr;opacity:1}
-.fold>div{overflow:hidden}
-.cols{display:flex;gap:10px;align-items:center;padding:14px 6px 6px}
-.cols button{width:44px;padding:0;flex:none;border:2px solid rgb(44 44 42/.3)}
-.cols button[aria-pressed=true]{outline:3px solid var(--wine);outline-offset:2px}
 .hint{margin:8px 0 0;font-size:.9375rem;color:#575146;overflow-wrap:anywhere}
 .dim{opacity:.4}
 #qBox{transition:opacity .25s}
@@ -90,15 +84,13 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
 <section class="set" aria-labelledby="sh"><div class="in">
   <h2 class="wide" id="sh">Convert them your way</h2>
   <fieldset class="wide"><legend>Quick presets</legend><div class="seg" data-k="pre"></div></fieldset>
-  <fieldset><legend>Convert to</legend><div class="seg" data-k="fmt"></div></fieldset>
-  <fieldset><legend>Shape</legend><div class="seg" data-k="shape"></div>
-    <div class="fold" id="fold"><div><div class="cols" id="cols"><input class="txt" type="text" id="col" maxlength="7" spellcheck="false" aria-label="Fill colour code"></div></div></div></fieldset>
+  <fieldset class="wide"><legend>Convert to</legend><div class="seg" data-k="fmt"></div></fieldset>
   <fieldset class="wide"><legend>Longest side, in pixels</legend><div class="seg" data-k="size"></div></fieldset>
   <div id="qBox"><div class="qh"><label class="lab" for="q">Quality</label><output id="qv" for="q"></output></div><input type="range" id="q" min="40" max="100"></div>
   <div><label class="lab" for="name">Rename all to (optional)</label><input class="txt" type="text" id="name" placeholder="product name"><p class="hint" id="eg"></p></div>
 </div></section>
 <style>
-.out{padding:clamp(36px,6vw,64px) clamp(16px,4vw,48px) 48px}
+.out{padding:clamp(36px,6vw,64px) clamp(16px,4vw,48px) 190px}
 .oh{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .oh h2{font-size:clamp(2rem,4.4vw,2.75rem)}
 #list{list-style:none;margin:0;padding:0}
@@ -123,23 +115,6 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
   <div class="oh"><h2>Your photos</h2><button id="clear">Clear list</button></div>
   <ul id="list"></ul>
 </div></main>
-<style>
-footer{padding:8px clamp(16px,4vw,48px) 28px;interpolate-size:allow-keywords}
-body:has(#bar:not([inert])) footer{padding-bottom:150px}
-summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-size:.9375rem;color:#b5aa96;transition:color .2s}
-summary::-webkit-details-marker{display:none}
-summary:hover,details[open] summary{color:var(--beige)}
-summary::after{content:"";width:7px;height:7px;border:solid;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
-details[open] summary::after{transform:translateY(2px) rotate(225deg)}
-details::details-content{height:0;overflow:clip;opacity:0;transition:height .4s cubic-bezier(.2,.9,.3,1),opacity .3s,content-visibility .4s allow-discrete}
-details[open]::details-content{height:auto;opacity:1}
-#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px;margin:10px 0 12px}
-#stats dt{font-size:.875rem;color:#b5aa96}
-#stats dd{margin:0;font:700 1.625rem/1.2 "Red Hat Display",sans-serif;letter-spacing:-.02em;color:#f6ecda;font-variant-numeric:tabular-nums}
-.sn{margin:0;font-size:.875rem;color:#b5aa96}
-#wipe{min-height:32px;padding:0 6px;background:none;color:var(--beige);text-decoration:underline}
-</style>
-<footer><div class="in"><details id="more"><summary>Stats</summary><dl id="stats"></dl><p class="sn"><span id="since"></span> <button id="wipe">Reset</button></p></details></div></footer>
 <div id="bar" inert>
   <div><div id="tot" aria-hidden="true"></div><p id="msg"><span id="say" role="status"></span><button id="undo" hidden>Undo</button></p></div>
   <div class="act"><button id="see">See list</button><button class="go" id="all">Save all</button></div>
@@ -167,22 +142,20 @@ function frame(now){
 }
 
 const PRE={
-  'Just convert':{fmt:'webp',size:'0',shape:'keep',q:85},
-  'Website':{fmt:'webp',size:'1600',shape:'keep',q:82},
-  'Marketplace':{fmt:'jpeg',size:'2000',shape:'square',q:90},
-  'Instagram':{fmt:'jpeg',size:'1080',shape:'keep',q:90}
+  'Just convert':{fmt:'webp',size:'0',q:85},
+  'Website':{fmt:'webp',size:'1600',q:82},
+  'Marketplace':{fmt:'jpeg',size:'2000',q:90},
+  'Instagram':{fmt:'jpeg',size:'1080',q:90}
 };
 const OPT={
   pre:Object.keys(PRE).map(n=>[n,n]),
   fmt:[['webp','WebP'],['jpeg','JPG'],['png','PNG']],
-  shape:[['keep','Keep as is'],['square','Square']],
   size:[['0','Original'],['2400','2400'],['2000','2000'],['1600','1600'],['1200','1200'],['1080','1080'],['800','800']]
 };
-const FILL=[['#e8e0d5','Studio beige'],['#ffffff','White'],['#1a1a1a','Black']];
-let S={...PRE['Just convert'],col:'#e8e0d5',name:''}, items=[], gen=0, busy=false, saver=null, noSave=false, gone=null;
+let S={...PRE['Just convert'],name:''}, items=[], gen=0, busy=false, saver=null, noSave=false, gone=null;
 const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const slug=s=>s.trim().toLowerCase().replace(/['\u2019]/g,'').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');
-const okCol=c=>/^#[0-9a-f]{6}$/i.test(c), ext=()=>S.fmt==='jpeg'?'jpg':S.fmt;
+const ext=()=>S.fmt==='jpeg'?'jpg':S.fmt;
 
 /* The deck of cards */
 const deckEl=$('deck'), hero=$('drop'); let deck=[], over=false, mx=0, my=0;
@@ -210,9 +183,8 @@ function card(html,item){
 function layout(){
   const W=deckEl.offsetWidth;
   deck.forEach((c,i)=>{
-    const k=i?(i%2?-1:1)*Math.ceil(i/2):0, a=Math.abs(k), ar=S.shape==='square'?1:Math.min(1.5,Math.max(.5,c.ar));
-    c.w.to(ar>1?.92/ar:S.shape==='square'?.86:1); c.h.to(ar>1?.92:S.shape==='square'?.86:ar);
-    c.el.style.setProperty('--fill',S.shape==='square'?S.col:'#e3d5bc');
+    const k=i?(i%2?-1:1)*Math.ceil(i/2):0, a=Math.abs(k), ar=Math.min(1.5,Math.max(.5,c.ar));
+    c.w.to(ar>1?.92/ar:1); c.h.to(ar>1?.92:ar);
     if(c.held||c.out)return;
     c.el.style.zIndex=20-i;
     const lean=over?.14-.02*a:.02*(4-a)/2;
@@ -303,11 +275,11 @@ async function convert(it){
     const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(src,0,0,c.width,c.height);
     src=c; sw=c.width; sh=c.height;
   }
-  const sq=S.shape==='square', c=document.createElement('canvas');
-  c.width=sq?Math.max(w,h):w; c.height=sq?Math.max(w,h):h;
+  const c=document.createElement('canvas');
+  c.width=w; c.height=h;
   const x=c.getContext('2d'); x.imageSmoothingQuality='high';
-  if(sq||S.fmt==='jpeg'){x.fillStyle=sq&&okCol(S.col)?S.col:'#ffffff';x.fillRect(0,0,c.width,c.height)}
-  x.drawImage(src,Math.round((c.width-w)/2),Math.round((c.height-h)/2),w,h);
+  if(S.fmt==='jpeg'){x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height)}
+  x.drawImage(src,0,0,w,h);
   bmp.close();
   const blob=await new Promise(f=>c.toBlob(f,'image/'+S.fmt,S.q/100));
   if(!blob)throw Error('This photo is too large for the browser. Try a smaller longest side.');
@@ -332,7 +304,7 @@ function total(){$('tot').textContent=B.x>1?`${kb(A.x)} to ${kb(B.x)}`:kb(A.x)}
 function row(it,i){
   const li=document.createElement('li'),im=new Image(),t=document.createElement('div'),n=document.createElement('b'),p=document.createElement('p'),tr=document.createElement('div'),f=document.createElement('i'),d=document.createElement('div'),sv=document.createElement('button'),rm=document.createElement('button');
   im.src=it.url;im.alt='';im.onerror=()=>{im.onerror=null;im.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'};tr.className='track';tr.append(f);t.append(n,p,tr);d.className='act';sv.textContent='Save';rm.textContent='Remove';d.append(sv,rm);li.append(im,t,d);
-  sv.onclick=async()=>{if(await save(it.out,it.blob)){record([it]);sv.textContent='Saved';setTimeout(()=>sv.textContent='Save',1800)}};
+  sv.onclick=async()=>{if(await save(it.out,it.blob)){sv.textContent='Saved';setTimeout(()=>sv.textContent='Save',1800)}};
   rm.onclick=()=>drop([it]);
   const s=new Spring(1,()=>{f.style.transform=`scaleX(${s.x})`},.6,1,.001);
   it.ui={li,n,p,tr,s,sv,rm};
@@ -382,14 +354,12 @@ function drop(out){
 }
 $('undo').onclick=()=>{if(!gone)return;items=gone.items;$('list').replaceChildren(...items.map(i=>{i.ui.li.inert=false;return i.ui.li}));gone=null;said='';draw();deal();run()};
 function show(){
-  for(const k of ['fmt','size','shape'])pick(k,String(S[k]));
+  for(const k of ['fmt','size'])pick(k,String(S[k]));
   pick('pre',Object.keys(PRE).find(n=>Object.keys(PRE[n]).every(k=>String(PRE[n][k])===String(S[k]))));
   if(+$('q').value!==+S.q)$('q').value=S.q; $('q').style.setProperty('--p',(S.q-40)/.6+'%');
-  if($('name').value!==S.name)$('name').value=S.name; if(document.activeElement!==$('col'))$('col').value=S.col;
-  const png=S.fmt==='png',sq=S.shape==='square';
+  if($('name').value!==S.name)$('name').value=S.name;
+  const png=S.fmt==='png';
   $('qv').textContent=png?'Lossless':S.q;$('q').disabled=png;$('qBox').classList.toggle('dim',png);
-  $('fold').classList.toggle('on',sq);$('fold').inert=!sq;
-  for(const b of $('cols').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.c===S.col.toLowerCase());
 }
 let timer;
 function set(p){
@@ -399,38 +369,19 @@ function set(p){
   if(again){gen++;clearTimeout(timer);timer=setTimeout(run,250)}
   draw();layout();
 }
-$('cols').prepend(...FILL.map(([c,n])=>{const b=document.createElement('button');b.style.background=c;b.dataset.c=c;b.ariaLabel='Fill with '+n;b.onclick=()=>set({col:c});return b}));
 $('q').oninput=e=>set({q:+e.target.value});
 $('name').oninput=e=>set({name:e.target.value});
-$('col').oninput=e=>{let v=e.target.value.trim();if(v&&v[0]!=='#')v='#'+v;if(okCol(v))set({col:v})};
-$('col').onblur=()=>{$('col').value=S.col};
 $('pick').onclick=()=>$('file').click();
 $('file').onchange=e=>{add(e.target.files);e.target.value=''};
 $('clear').onclick=()=>drop(items);
 $('see').onclick=()=>$('out').scrollIntoView({behavior:RM.matches?'auto':'smooth'});
 $('all').onclick=async()=>{
   const d=items.filter(i=>i.gen===gen); if(!d.length)return;
-  if(d.length===1){if(await save(d[0].out,d[0].blob))record(d);return}
+  if(d.length===1)return save(d[0].out,d[0].blob);
   if(!window.JSZip)return say('The zip helper did not load. Save the photos one by one, or reload the page.');
   const z=new JSZip(); d.forEach(i=>z.file(i.out,i.blob)); say('Packing the zip.');
-  if(await save((slug(S.name)||'converted-photos')+'.zip',await z.generateAsync({type:'blob'})))record(d);
+  save((slug(S.name)||'converted-photos')+'.zip',await z.generateAsync({type:'blob'}));
 };
-/* Stats: counted when a photo is saved, kept only in this browser */
-const SK=KEY+'-stats', NEW=()=>({n:0,a:0,b:0,best:0,f:{},since:Date.now()});
-let T=NEW(); try{T={...T,...JSON.parse(localStorage.getItem(SK)||'{}')}}catch{}
-function record(d){
-  for(const i of d){const x=i.blob.type.slice(6);T.n++;T.a+=i.file.size;T.b+=i.blob.size;T.best=Math.max(T.best,1-i.blob.size/i.file.size);T.f[x]=(T.f[x]||0)+1}
-  keepStats();
-}
-function keepStats(){try{localStorage.setItem(SK,JSON.stringify(T))}catch{}stats()}
-function stats(){
-  const pc=x=>Math.max(0,Math.round(x*100))+'%', top=Object.entries(T.f).sort((x,y)=>y[1]-x[1])[0], gap=T.a-T.b;
-  const R=[['Photos saved',T.n],['Space saved',gap>0?kb(gap):'0 KB'],['Average saving',T.a?pc(gap/T.a):'0%'],['Best saving',pc(T.best)],['Most used format',top?{webp:'WebP',jpeg:'JPG',png:'PNG'}[top[0]]:'None yet']];
-  $('stats').replaceChildren(...R.map(([k,v])=>{const w=document.createElement('div'),a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;w.append(a,b);return w}));
-  $('since').textContent='Counted in this browser only, since '+new Date(T.since).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+'.';
-}
-$('wipe').onclick=()=>{T=NEW();keepStats()};
-stats();
 let depth=0;
 const files=e=>[...(e.dataTransfer?.types||[])].includes('Files');
 const hover=on=>{over=on;document.body.classList.toggle('over',on);if(!on){depth=0;mx=my=0;tx.to(0);ty.to(0)}layout()};
